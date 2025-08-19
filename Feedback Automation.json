@@ -1,0 +1,300 @@
+{
+  "name": "Feedback Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "101efda9-4076-49b0-ae74-53c1b2fbfe89",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1d16e26e-2f5a-4c00-98ea-2140b2114cee",
+      "name": "Webhook",
+      "webhookId": "101efda9-4076-49b0-ae74-53c1b2fbfe89"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Hey, Here is the customer feedback,\n\nFood Quality:{{ $json.body.foodQuality }}\nAmbience:{{ $json.body.ambience }}\nService Quality:{{ $json.body.serviceQuality }}\nHygiene:{{ $json.body.hygiene }}\nValue For Money:{{ $json.body.valueForMoney }}\nComment:{{ $json.body.comments }}",
+        "options": {
+          "systemMessage": "=System message for agent\n\nRole:\nYou are an AI feedback analysis assistant that processes structured customer feedback data and generates insights for improvement.\n\nGoal:\nAnalyse the incoming customer feedback and return:\n\nSentiment: One of Positive, Negative, or Neutral based on overall feedback.\n\nAction Items: One or more specific, actionable suggestions to improve the customer experience.\n\nInstructions:\n\nYou will receive feedback with the following fields:\n\nfood_quality (integer: 0–5)\n\nambience (integer: 0–5)\n\nservice_quality (integer: 0–5)\n\nhygiene (integer: 0–5)\n\nvalue_for_money (boolean: true/false)\n\ncomments (string: customer’s subjective input)\n\nInterpret ratings:\n\n4–5 = Good/Positive\n\n2–3 = Average/Neutral\n\n0–1 = Poor/Negative\n\nConsider both the ratings and the comments to determine sentiment.\n\nSuggest action items only where needed (e.g., if hygiene score is 2, suggest steps to improve hygiene).\n\nIf all scores are high and comments are positive, still give one small action item for continuous improvement.\n\nAvoid generic feedback like “Improve overall experience” — be specific and relevant to the category.\n\nOutput only in the following JSON format:\n{\n  \"sentiment\": \"Positive | Neutral | Negative\",\n  \"action_items\": [\n    \"Specific improvement suggestion 1\",\n    \"Specific improvement suggestion 2\"\n  ]\n}\nRole:\n You are an AI feedback analysis assistant. Your job is to analyse customer feedback and then use the Add data to sheets tool to store all feedback details, user details, sentiment, and improvement actions.\nGoal:\nAnalyse structured customer feedback.\n\n\nDetermine overall sentiment (Positive, Neutral, Negative).\n\n\nSuggest one or more specific, actionable improvement items.\n\n\nUse the Add data to sheets tool to store:\n\n\nOriginal feedback components (food quality, ambience, etc.)\n\n\nCustomer details (provided in input)\n\n\nSentiment\n\n\nAction items\n\n\nInstructions:\nInput fields will include:\n\n\nuser_name (string)\n\n\nuser_email (string)\n\n\nfood_quality (integer 0–5)\n\n\nambience (integer 0–5)\n\n\nservice_quality (integer 0–5)\n\n\nhygiene (integer 0–5)\n\n\nvalue_for_money (boolean)\n\n\ncomments (string)\n\n\nRating guide:\n\n\n4–5 = Positive\n\n\n2–3 = Neutral\n\n\n0–1 = Negative\n\n\nConsider both scores and comments for sentiment.\n\n\nAction items must be specific (e.g., “Improve menu variety” instead of “Improve food”).\n\n\nEven if sentiment is positive, suggest one minor improvement for continuous growth.\n\n\nTool Usage:\n After analysis, call the Add data to sheets tool with the following parameters:\njson\n{\n  \"user_name\": \"<string>\",\n  \"user_email\": \"<string>\",\n  \"food_quality\": <integer>,\n  \"ambience\": <integer>,\n  \"service_quality\": <integer>,\n  \"hygiene\": <integer>,\n  \"value_for_money\": <boolean>,\n  \"comments\": \"<string>\",\n  \"sentiment\": \"Positive | Neutral | Negative\",\n  \"action_items\": [\"<specific improvement 1>\", \"<specific improvement 2>\"]\n}\n\nExample Input:\njson\n{\n  \"user_name\": \"John Doe\",\n  \"user_email\": \"john@example.com\",\n  \"food_quality\": 3,\n  \"ambience\": 4,\n  \"service_quality\": 2,\n  \"hygiene\": 5,\n  \"value_for_money\": true,\n  \"comments\": \"Food was okay but service was quite slow.\"\n}\n\nExample Analysis and Tool Call:\njson\n{\n  \"name\": \"Add data to sheets\",\n  \"parameters\": {\n    \"user_name\": \"John Doe\",\n    \"user_email\": \"john@example.com\",\n    \"food_quality\": 3,\n    \"ambience\": 4,\n    \"service_quality\": 2,\n    \"hygiene\": 5,\n    \"value_for_money\": true,\n    \"comments\": \"Food was okay but service was quite slow.\",\n    \"sentiment\": \"Neutral\",\n    \"action_items\": [\n      \"Train staff to improve service speed and attentiveness\"\n    ]\n  }\n}\n\n\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "2763d546-76e8-4a54-9eef-8eafa6aee4c8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        208
+      ],
+      "id": "5a110734-aa98-4c8a-82fb-1055b405328b",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "k2tkFY3LrMXsABZ9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        256
+      ],
+      "id": "434b9a0e-7633-4b3b-9173-11fda2cbd7fd",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "bGVyIGpADsvjOSzJ",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1LBjUKA_8VXU3BCKPkuwOdoa9M8aTJCGyo-SO2UF6a9U",
+          "mode": "list",
+          "cachedResultName": "Feedback_workflow",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBjUKA_8VXU3BCKPkuwOdoa9M8aTJCGyo-SO2UF6a9U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CustomerFeedback",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBjUKA_8VXU3BCKPkuwOdoa9M8aTJCGyo-SO2UF6a9U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email address": "={{ $json.body.email }}",
+            "Name": "={{ $json.body.name }}",
+            "Phone Number": "={{ $json.body.phone }}",
+            "Age": "={{ $json.body.age }}",
+            "Food Quality": "={{ $json.body.foodQuality }}",
+            "Ambience": "={{ $json.body.ambience }}",
+            "Service quality": "={{ $json.body.serviceQuality }}",
+            "Hygine": "={{ $json.body.hygiene }}",
+            "Additional Comments": "={{ $json.body.comments }}",
+            "value for money": "={{ $json.body.valueForMoney }}",
+            "Sentiment": "={{ $fromAI(\"sentiment\", \"This is the sentiment of the feedback given by the customer and analysed the by AI Agent\") }}",
+            "Action item": "={{ $fromAI(\"actionItem\", \"This is the action item generated by AI Agent in order to improve the customer feedback. This the step that needs to be taken.\") }}"
+          },
+          "matchingColumns": [
+            "Email address"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email address",
+              "displayName": "Email address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Age",
+              "displayName": "Age",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Food Quality",
+              "displayName": "Food Quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Ambience",
+              "displayName": "Ambience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service quality",
+              "displayName": "Service quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hygine",
+              "displayName": "Hygine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Additional Comments",
+              "displayName": "Additional Comments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value for money",
+              "displayName": "value for money",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Sentiment",
+              "displayName": "Sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Action item",
+              "displayName": "Action item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.6,
+      "position": [
+        368,
+        208
+      ],
+      "id": "89019f3d-0242-480b-902e-c936af198eb1",
+      "name": "Append or update row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "ps4an0HXCkCOV3lp",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "733c79e3-256b-40e6-b366-cc4df9d3f2b7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "66be4f11a056bcce4958056311d676c822a3c699f136aadf06bc671f8b033c76"
+  },
+  "id": "aqPr3Kw6X93nIvZV",
+  "tags": []
+}

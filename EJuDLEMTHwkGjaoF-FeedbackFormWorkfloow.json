@@ -1,0 +1,180 @@
+{
+  "name": "FeedbackFormWorkfloow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "24d57833-d36b-4d76-8581-e9124550ff5c",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "1f7a22bc-cf80-4330-827f-3418830894df",
+      "name": "Webhook",
+      "webhookId": "24d57833-d36b-4d76-8581-e9124550ff5c"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1LBjUKA_8VXU3BCKPkuwOdoa9M8aTJCGyo-SO2UF6a9U",
+          "mode": "list",
+          "cachedResultName": "Feedback_workflow",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBjUKA_8VXU3BCKPkuwOdoa9M8aTJCGyo-SO2UF6a9U/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "CustomerFeedback",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1LBjUKA_8VXU3BCKPkuwOdoa9M8aTJCGyo-SO2UF6a9U/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email address": "={{ $json.body.email }}",
+            "Name": "={{ $json.body.name }}",
+            "Phone Number": "={{ $json.body.phone }}",
+            "Age": "={{ $json.body.age }}",
+            "Hygine": "={{ $json.body.hygiene }}",
+            "Service quality": "={{ $json.body.serviceQuality }}",
+            "Ambience": "={{ $json.body.ambience }}",
+            "Food Quality": "={{ $json.body.foodQuality }}",
+            "Additional Comments": "={{ $json.body.comments }}"
+          },
+          "matchingColumns": [
+            "Email address"
+          ],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Phone Number",
+              "displayName": "Phone Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email address",
+              "displayName": "Email address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Age",
+              "displayName": "Age",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Food Quality",
+              "displayName": "Food Quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Ambience",
+              "displayName": "Ambience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Service quality",
+              "displayName": "Service quality",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hygine",
+              "displayName": "Hygine",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Additional Comments",
+              "displayName": "Additional Comments",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        208,
+        0
+      ],
+      "id": "766c308a-4b9d-429b-afb1-7b1d48a6801c",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "U3NbUDgJWq9tfvZD",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 1,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

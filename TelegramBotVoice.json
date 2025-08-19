@@ -1,0 +1,268 @@
+{
+  "name": "TelegramBotVoice",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "729aad1e-234c-4387-bbc4-843591bd49d0",
+      "name": "Telegram Trigger",
+      "webhookId": "08c53484-5c15-41e8-9403-d36a20126d43",
+      "credentials": {
+        "telegramApi": {
+          "id": "DHPbumYkkZ7pAiZj",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "e3d7fed7-aff4-4988-bdf0-2643c1239b23",
+      "name": "Get a file",
+      "webhookId": "694581c7-b91f-45b3-a73a-8c169bbe33cf",
+      "credentials": {
+        "telegramApi": {
+          "id": "DHPbumYkkZ7pAiZj",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "speech",
+        "operation": "speechToText",
+        "additionalOptions": {},
+        "requestOptions": {}
+      },
+      "type": "@elevenlabs/n8n-nodes-elevenlabs.elevenLabs",
+      "typeVersion": 1,
+      "position": [
+        384,
+        0
+      ],
+      "id": "7d719613-d624-4e1f-b98d-376be601d68e",
+      "name": "Transcribe audio or video",
+      "credentials": {
+        "elevenLabsApi": {
+          "id": "8Tf82XHbZMi5AzJ7",
+          "name": "ElevenLabs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=User Querry:  {{ $json.text }}",
+        "options": {
+          "systemMessage": "=You are a helpful assistant. Respond to the user querry in a simple and easy method. Keep the answer with in 150 words\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        592,
+        0
+      ],
+      "id": "67c203e2-dc22-4e89-a2d5-5344c91ba93d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        304,
+        272
+      ],
+      "id": "ccc7d552-2c20-4002-85f9-7e6f9fd38111",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "m3AG8JWzEhuIKa6j",
+          "name": "OpenAi account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "speech",
+        "voice": {
+          "__rl": true,
+          "value": "q6tcf8xD7bFNMP3LHqK3",
+          "mode": "list",
+          "cachedResultName": "Gautam middle age indian"
+        },
+        "text": "={{ $json.output }}",
+        "additionalOptions": {},
+        "requestOptions": {}
+      },
+      "type": "@elevenlabs/n8n-nodes-elevenlabs.elevenLabs",
+      "typeVersion": 1,
+      "position": [
+        896,
+        0
+      ],
+      "id": "ce15e4bd-8d48-44c5-bff3-228515dba3af",
+      "name": "Convert text to speech",
+      "credentials": {
+        "elevenLabsApi": {
+          "id": "8Tf82XHbZMi5AzJ7",
+          "name": "ElevenLabs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "sendAudio",
+        "chatId": "=1207985324 {{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "25443030-3a10-4363-bfa1-bfb856f10d9a",
+      "name": "Send an audio file",
+      "webhookId": "f1a8a3d9-2c8f-45b3-890e-d21d0410a6eb",
+      "credentials": {
+        "telegramApi": {
+          "id": "DHPbumYkkZ7pAiZj",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        592,
+        288
+      ],
+      "id": "629df377-9c57-428d-98c9-9d7acc9318d1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "k2tkFY3LrMXsABZ9",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Transcribe audio or video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe audio or video": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Convert text to speech",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert text to speech": {
+      "main": [
+        [
+          {
+            "node": "Send an audio file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "45d68f72-70b8-4dfa-b69e-a088c3d9666d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "66be4f11a056bcce4958056311d676c822a3c699f136aadf06bc671f8b033c76"
+  },
+  "id": "atGmsd0PzAALFQ8g",
+  "tags": []
+}
